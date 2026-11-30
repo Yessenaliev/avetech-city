@@ -255,7 +255,10 @@ window.Scene = (() => {
   /* ---------- loop ---------- */
   let last = 0, listeners = [], paused = false;
   function frame(now) {
-    if (paused) { last = now; requestAnimationFrame(frame); return; }
+    requestAnimationFrame(frame);                 // сначала заказываем следующий кадр: разовый сбой не остановит город
+    if (paused) { last = now; return; }
+    if (innerWidth !== W || innerHeight !== H) resize();   // изменение размера окна могло пройти без события
+    if (!W || !H) { last = now; return; }                  // окно ещё без размера: рисовать некуда
     const dt = Math.min(.05, (now - last) / 1000 || .016);
     last = now;
     let diff = hour - shownHour;
@@ -279,7 +282,6 @@ window.Scene = (() => {
     drawHighlight(v);
 
     for (const fn of listeners) fn(v, g, now / 1000);
-    requestAnimationFrame(frame);
   }
 
   async function init(onProgress) {
