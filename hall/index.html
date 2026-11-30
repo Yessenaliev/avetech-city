@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AVETECH — мастерская изнутри (проба)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<canvas id="view" aria-label="Зал мастерской разработки. Тяните мышью или пальцем, чтобы осмотреться."></canvas>
+
+<div id="loader">
+  <div class="brand">AVETECH</div>
+  <div class="sub">Мастерская разработки</div>
+  <div class="bar"><i id="progress"></i></div>
+  <button id="enter" class="primary" hidden>Войти в зал</button>
+  <button class="plain" data-open="list">Простая версия списком</button>
+  <p class="note">Загружаем зал мастерской…</p>
+</div>
+
+<header id="top" hidden>
+  <div class="brand small">AVETECH <span>Мастерская разработки</span></div>
+  <nav>
+    <button id="back" hidden>← В город</button>
+    <button data-open="map">Карта</button>
+    <button data-open="list">Списком</button>
+    <button id="cta" hidden>Оставить заявку</button>
+  </nav>
+</header>
+
+<div id="spots"></div>
+
+<button id="prev" class="arrow" hidden aria-label="Предыдущий раздел">‹<span>Назад</span></button>
+<button id="next" class="arrow" hidden aria-label="Следующий раздел"><span>Дальше</span>›</button>
+
+<footer id="caption" hidden>
+  <strong id="capTitle"></strong>
+  <span id="capHint"></span>
+</footer>
+
+<section id="panel" class="sheet" hidden role="dialog" aria-labelledby="panelTitle">
+  <button class="close" data-close>Закрыть</button>
+  <h2 id="panelTitle"></h2>
+  <p id="panelText"></p>
+  <button class="primary" id="request">Оставить заявку</button>
+  <p class="note" id="requestNote" hidden>Это проба: форма заявки здесь ещё не подключена.</p>
+</section>
+
+<section id="map" class="overlay" hidden role="dialog" aria-label="Карта залов">
+  <button class="close" data-close>Закрыть карту</button>
+  <div class="mapbox">
+    <svg id="mapSvg" preserveAspectRatio="xMidYMid meet" aria-label="Вид залов сверху"></svg>
+    <ol id="mapLegend"></ol>
+  </div>
+</section>
+
+<section id="list" class="overlay" hidden role="dialog" aria-label="Услуги списком">
+  <button class="close" data-close>Закрыть</button>
+  <div class="column">
+    <h2>Мастерская разработки</h2>
+    <ol id="listItems"></ol>
+  </div>
+</section>
+
+<script src="whatsapp.js?v=1"></script>
+<script src="petition.js?v=6"></script>
+<script src="app.js?v=13"></script>
+</body>
+</html>

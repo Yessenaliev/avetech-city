@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AVETECH — строим на века</title>
+  <meta name="description" content="AVETECH: искусственный интеллект, цифровые системы, разработка и инфраструктура.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 29V14a10 10 0 0 1 20 0v15h-5V15a5 5 0 0 0-10 0v14z' fill='%23B8955A'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1796061100">
+</head>
+<body data-state="gate">
+
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <canvas id="fx"></canvas>
+  </div>
+  <div id="interior" aria-hidden="true"><video id="interiorClip" muted loop playsinline preload="none"></video></div>
+  <div id="hall"></div>
+  <section id="cinema" aria-label="Вход в мастерскую" hidden>
+    <video id="walk" playsinline preload="auto"></video>
+    <p id="walkTitle">Мастерская разработки</p>
+    <p id="walkWait" role="status">Загружаем зал…</p>
+    <button id="walkSkip">Пропустить →</button>
+  </section>
+  <div id="labels"></div>
+
+  <header id="top">
+    <a class="brand" href="#/" aria-label="AVETECH, на площадь">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 30V14a11 11 0 0 1 22 0v16h-5V14.500a6 6 0 0 0-12 0V30z"/><path d="M3 30h26v2H3z"/></svg>
+      <span>AVETECH</span>
+    </a>
+    <nav>
+      <button data-open="story">Пролог</button>
+      <button data-open="menu">Все направления</button>
+      <button data-open="about">О компании</button>
+    </nav>
+    <div class="tools">
+      <button id="roleChip" hidden></button>
+      <button id="soundBtn" aria-pressed="true">Звук</button>
+      <a class="cta" href="#/zayavka">Оставить заявку</a>
+    </div>
+  </header>
+
+  <div id="sun">
+    <svg viewBox="0 0 520 96" aria-hidden="true">
+      <path id="arc" d="M14 86 Q260 -34 506 86" fill="none"/>
+    </svg>
+    <button id="orb" role="slider" aria-label="Время суток" aria-valuemin="0" aria-valuemax="24"></button>
+    <div class="sunline">
+      <span id="clock">07:30</span>
+      <button id="playDay">Прожить день</button>
+      <button id="nowBtn">Сейчас</button>
+    </div>
+  </div>
+
+  <div id="hero">
+    <h1>Строим <em>на века</em></h1>
+    <p>Выберите здание. За каждым — целое направление.</p>
+  </div>
+
+  <div id="dock">
+    <p>Проведите по городу, чтобы осмотреться</p>
+    <div id="dockList"></div>
+  </div>
+
+  <aside id="panel" aria-live="polite" hidden></aside>
+
+  <div id="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <button class="close" aria-label="Закрыть">×</button>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <section id="story" aria-label="Пролог" hidden>
+    <canvas id="storyCanvas"></canvas>
+    <canvas id="storySwarm" aria-hidden="true"></canvas>
+    <div id="storyScroll" tabindex="0" aria-label="Листайте, чтобы пройти пролог по этапам"><div id="storySpacer"></div></div>
+
+    <div class="line title" data-in="-1" data-out="0.096">
+      <h2><span class="cap">Р</span>им не пал</h2>
+      <p>Две тысячи лет он строил будущее</p>
+    </div>
+    <p class="line tl" data-in="0.165" data-out="0.43"><span class="cap">В</span>сё,</p>
+    <p class="line tl2" data-in="0.205" data-out="0.43">что вы задумали,</p>
+    <p class="line br" data-in="0.265" data-out="0.43">можно <span class="cap">П</span>остроить</p>
+    <p class="line tl" data-in="0.485" data-out="0.70"><span class="cap">О</span>т идеи<small>одного человека</small></p>
+    <p class="line br" data-in="0.545" data-out="0.70">до задач<small>целой страны</small></p>
+    <p class="line top" data-in="0.795" data-out="2"><span class="cap">В</span>аш замысел</p>
+    <p class="line bottom" data-in="0.855" data-out="2">наш <span class="cap">Г</span>ород</p>
+
+    <div id="swarmLabels"></div>
+    <button id="hold" tabindex="-1"><span class="seal">AV</span><span class="label">Удерживайте</span></button>
+    <div id="coinTip" aria-hidden="true"></div>
+
+    <div id="storyHud">
+      <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 30V14a11 11 0 0 1 22 0v16h-5V14.500a6 6 0 0 0-12 0V30z"/><path d="M3 30h26v2H3z"/></svg>AVETECH</span>
+      <div id="era" aria-hidden="true"><div class="ticks"><i id="eraMark"></i></div><span id="year">27 г. до н. э.</span></div>
+      <button id="storySkip">В город →</button>
+    </div>
+    <div id="storyHint" aria-hidden="true"><span>Листайте</span></div>
+    <nav id="storySteps" aria-label="Этапы пролога"></nav>
+  </section>
+
+  <div id="flash"></div>
+  <img id="courier" src="assets/eagle.png" alt="">
+
+  <section id="role" hidden>
+    <p class="eyebrow">Личность подтверждена</p>
+    <h2>Кто вы, гражданин?</h2>
+    <div id="roleCards"></div>
+    <button class="ghost" id="roleSkip">Осмотреться без выбора</button>
+  </section>
+
+  <div id="gate">
+    <div class="gate-night" aria-hidden="true"></div>
+    <canvas id="gateCanvas" aria-hidden="true"></canvas>
+    <div id="gateRing" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><circle class="ticks" cx="60" cy="60" r="55"/><circle class="track" cx="60" cy="60" r="44"/><circle class="fill" cx="60" cy="60" r="44" pathLength="1"/></svg>
+      <span>AV</span>
+    </div>
+    <div class="gate-ui">
+      <div class="gate-brand">AVETECH</div>
+      <div id="gateText">
+        <p class="eyebrow">Империя, которая не остановилась</p>
+        <p class="gate-hint" id="gateHint">Организм собирается</p>
+      </div>
+      <div class="gate-foot">
+        <span id="counter">I</span>
+        <button id="gateSkip">Войти без звука</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript><p style="padding:24px">Чтобы открыть город, включите JavaScript.</p></noscript>
+
+  <script src="js/city_assets.js?v=1796061100"></script>
+  <script src="js/data.js?v=1796061100"></script>
+  <script src="js/gfx.js?v=1796061100"></script>
+  <script src="js/shaders.js?v=1796061100"></script>
+  <script src="js/coins.js?v=1796061100"></script>
+  <script src="js/audio.js?v=1796061100"></script>
+  <script src="js/scene.js?v=1796061100"></script>
+  <script src="js/organism.js?v=1796061100"></script>
+  <script src="js/intro.js?v=1796061100"></script>
+  <script src="js/nanobots.js?v=1796061100"></script>
+  <script src="js/storyswarm.js?v=1796061100"></script>
+  <script src="js/story.js?v=1796061100"></script>
+  <script src="hall/whatsapp.js?v=1"></script>
+  <script src="js/ui.js?v=1796061100"></script>
+</body>
+</html>

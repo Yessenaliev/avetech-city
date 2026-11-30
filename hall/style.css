@@ -1,0 +1,163 @@
+:root { --ink: #f6efe2; --soft: #cdbfa6; --gold: #d9a44a; --panel: rgba(20, 15, 10, .78); --line: rgba(217, 164, 74, .55); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #17110b; color: var(--ink); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; }
+canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+canvas#view.dragging { cursor: grabbing; }
+button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+button:hover { border-color: var(--gold); }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.primary { background: var(--gold); border-color: var(--gold); color: #1b1309; font-weight: 600; }
+.plain { background: transparent; border-color: transparent; color: var(--soft); text-decoration: underline; }
+.note { color: var(--soft); font-size: 13px; }
+
+#loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center;
+  background: radial-gradient(circle at 50% 38%, #3a2b18, #120d08 70%); z-index: 5; transition: opacity .7s; }
+#loader.gone { opacity: 0; pointer-events: none; }
+.brand { font-size: 34px; letter-spacing: .34em; font-weight: 600; }
+.brand.small { font-size: 18px; letter-spacing: .26em; }
+.brand.small span { display: block; font-size: 12px; letter-spacing: .04em; color: var(--soft); font-weight: 400; }
+.sub { color: var(--soft); }
+.bar { width: min(320px, 70vw); height: 3px; background: rgba(255,255,255,.14); }
+.bar i { display: block; height: 100%; width: 0; background: var(--gold); }
+
+#top { position: fixed; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px;
+  pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+#top nav { display: flex; gap: 8px; pointer-events: auto; }
+
+.arrow { position: fixed; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; font-size: 22px; line-height: 1; padding: 12px 18px; }
+.arrow span { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+#prev { left: 14px; } #next { right: 14px; }
+
+#caption { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
+  padding: 10px 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; pointer-events: none; max-width: 92vw; }
+#caption strong { font-size: 20px; }
+#caption span { color: var(--soft); font-size: 13px; }
+
+#spots { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.spot { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 14px; padding: 7px 14px 7px 8px; }
+.spot i { width: 18px; height: 18px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 0 rgba(217,164,74,.7); animation: ping 1.8s infinite; }
+.spot.side { opacity: .72; font-size: 13px; }
+@keyframes ping { 70% { box-shadow: 0 0 0 11px rgba(217,164,74,0); } 100% { box-shadow: 0 0 0 0 rgba(217,164,74,0); } }
+
+.sheet { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); width: min(380px, calc(100vw - 32px)); padding: 24px; background: rgba(18, 13, 8, .92);
+  border: 1px solid var(--line); border-radius: 18px; display: flex; flex-direction: column; gap: 14px; z-index: 3; }
+.sheet h2 { font-size: 24px; line-height: 1.2; }
+body.reading .arrow, body.reading #caption { visibility: hidden; }
+.sheet .close { align-self: flex-end; padding: 5px 12px; font-size: 13px; }
+.overlay { position: fixed; inset: 0; background: rgba(14, 10, 6, .94); z-index: 6; display: flex; align-items: center; justify-content: center; padding: 64px 16px 24px; }
+.overlay > .close { position: absolute; right: 18px; top: 16px; }
+.column { width: min(620px, 100%); max-height: 100%; overflow: auto; }
+.column h2 { margin-bottom: 14px; }
+.column ol { list-style: none; display: grid; gap: 10px; }
+.column li { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.column li strong { display: block; font-size: 17px; }
+.column li span { color: var(--soft); }
+.mapbox { width: min(1040px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+#mapSvg { width: 100%; height: auto; max-height: 58vh; flex: none; }
+#mapLegend { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+#mapLegend button { width: 100%; text-align: left; border-radius: 12px; padding: 9px 14px; font-size: 14px; }
+#mapLegend b { color: var(--gold); margin-right: 8px; }
+#mapSvg .pin { cursor: pointer; }
+#mapSvg .pin circle { fill: #c8431f; stroke: #fff4e0; stroke-width: .16; }
+#mapSvg .pin:hover circle, #mapSvg .pin:focus circle { fill: var(--gold); }
+#mapSvg .pin text { fill: #fff; font-size: 1.15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+
+@media (max-width: 720px) {
+  .arrow { top: auto; bottom: 16px; transform: none; width: 48px; height: 48px; padding: 0; justify-content: center; }
+  .arrow span { display: none; }
+  #prev { left: 10px; } #next { right: 10px; }
+  #caption { left: 68px; right: 68px; bottom: 16px; transform: none; padding: 8px 10px; min-height: 48px; justify-content: center; }
+  #caption strong { font-size: 15px; line-height: 1.25; }
+  #caption span { font-size: 11px; }
+  #top nav button { padding: 7px 12px; font-size: 14px; }
+  .sheet { right: 16px; left: 16px; width: auto; top: auto; bottom: 16px; transform: none; }
+  .spot { font-size: 12px; }
+  #top { padding: 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .spot i { animation: none; } }
+
+/* внутри сайта: заставки и названия нет (они уже есть на странице сайта), кнопки сайта — в своей полосе */
+#cta { background: #8e1f26; border-color: #8e1f26; color: #fff; font-weight: 600; }
+body.embed #top .brand { visibility: hidden; }
+body.embed #loader > * { display: none; }
+body.embed #loader > .bar, body.embed #loader > .note { display: block; }
+body.embed #loader > .note { max-width: 420px; }
+@media (max-width: 720px) {
+  body.embed #top { flex-direction: column; align-items: stretch; padding: 10px 10px; }
+  body.embed #top .brand { display: none; }
+  body.embed #top nav { flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+}
+
+/* ---------------- зал заявок: страница лежит прямо на мраморной доске ---------------- */
+body.petition [data-open], body.petition #cta { display: none; }
+#slabForm { position: fixed; left: 0; top: 0; transform-origin: 0 0; z-index: 3; box-sizing: border-box; padding: 30px 40px; display: flex; flex-direction: column;
+  color: #33230e; font-family: Manrope, "Segoe UI", sans-serif; opacity: 0; visibility: hidden; transition: opacity .7s, visibility 0s .7s; }
+#slabForm.on { opacity: 1; visibility: visible; transition: opacity .7s .15s; }
+#slabForm .eyebrow { margin: 0; font-weight: 700; font-size: 14px; letter-spacing: .24em; text-transform: uppercase; color: #8a3b1f; }
+#slabForm h2 { margin: 10px 0 0; font: 700 46px/1.05 "Cormorant Garamond", Georgia, serif; }
+#slabForm .steps { display: flex; gap: 8px; margin: 16px 0 8px; }
+#slabForm .steps i { height: 3px; flex: 1; background: rgba(120,86,38,.22); }
+#slabForm .steps i.on { background: #a9822f; }
+#slabForm form { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#slabForm .page { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+#slabForm .field { display: block; margin: 16px 0 0; font-weight: 700; font-size: 16px; }
+#slabForm p.field { margin-bottom: 10px; }
+#slabForm .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+#slabForm .chips button { font: 500 17px/1.2 Manrope, "Segoe UI", sans-serif; color: #33230e; padding: 10px 15px; border-radius: 30px; cursor: pointer;
+  background: rgba(255,252,244,.62); border: 1px solid rgba(150,112,52,.55); }
+#slabForm .chips button:hover { background: #fff; }
+#slabForm .chips button[aria-pressed="true"] { background: #4a3312; border-color: #4a3312; color: #fbeccb; }
+#slabForm input:not([type="checkbox"]), #slabForm textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 13px 14px;
+  font: 500 19px/1.35 Manrope, "Segoe UI", sans-serif; color: #2a1c09; background: rgba(255,253,248,.72); border: 0; border-bottom: 2px solid #a9822f; border-radius: 4px 4px 0 0; }
+#slabForm textarea { flex: 1; min-height: 250px; resize: none; }
+#slabForm label.field:has(textarea) { flex: 1; display: flex; flex-direction: column; }
+#slabForm input:focus-visible, #slabForm textarea:focus-visible { outline: 2px solid #a9822f; outline-offset: 2px; background: #fffdf7; }
+#slabForm .check { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; font-size: 15px; line-height: 1.35; cursor: pointer; }
+#slabForm .check input { width: 22px; height: 22px; margin: 0; accent-color: #6b4a17; flex: none; }
+#slabForm .error { min-height: 22px; margin: 8px 0 6px; font-weight: 700; font-size: 15px; color: #9a2616; }
+#slabForm .row, #sealed .row { display: flex; gap: 12px; }
+#slabForm .main, #sealed .main { flex: 1; cursor: pointer; padding: 16px 22px; font: 700 17px Manrope, "Segoe UI", sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  color: #fff3d8; background: linear-gradient(180deg, #8a2a1c, #6d1c12); border: 1px solid #c79a52; border-radius: 3px; }
+#slabForm .main:hover, #sealed .main:hover { filter: brightness(1.14); }
+#slabForm .back, #sealed .back { cursor: pointer; padding: 16px 22px; font: 700 15px Manrope, "Segoe UI", sans-serif; color: #4a3312; background: rgba(255,252,244,.6);
+  border: 1px solid rgba(150,112,52,.65); border-radius: 3px; }
+/* узкий экран: та же доска листом снизу */
+#slabForm.sheet { left: 10px; right: 10px; top: auto; bottom: 10px; max-height: 72vh; padding: 18px 18px 16px; border-radius: 14px; overflow: auto;
+  background: linear-gradient(180deg, rgba(247,242,231,.97), rgba(236,228,212,.97)); box-shadow: 0 18px 50px rgba(20,10,0,.55); }
+#slabForm.sheet h2 { font-size: 30px; }
+#slabForm.sheet .page { overflow: visible; flex: none; }
+#slabForm.sheet textarea { min-height: 130px; }
+#slabForm.sheet .chips button { font-size: 14px; padding: 8px 12px; }
+#sealed { position: fixed; left: 50%; bottom: 8vh; transform: translateX(-50%); z-index: 4; width: min(520px, calc(100vw - 32px)); box-sizing: border-box; padding: 24px 26px 18px;
+  text-align: center; color: #fbeed2; background: rgba(24,15,6,.80); border: 1px solid rgba(214,172,98,.7); border-radius: 10px; font-family: Manrope, "Segoe UI", sans-serif; }
+#sealed h2 { margin: 0; font: 700 38px/1.1 "Cormorant Garamond", Georgia, serif; }
+#sealed p { margin: 8px 0 18px; font-size: 16px; }
+#sealed .back { color: #fbeed2; background: transparent; }
+#sealed .demo { margin: 14px 0 0; font-size: 12px; opacity: .72; }
+
+/* внутри сайта заставка уходит мгновенно: на стыке с роликом она не должна проступать */
+body.embed #loader.gone { transition: none; opacity: 0; visibility: hidden; }
+/* на телефоне всё плотнее, а кнопки всегда на виду внизу листа */
+#slabForm.sheet { max-height: 76vh; padding-bottom: 0; scrollbar-width: thin; }
+#slabForm.sheet form { flex: none; }
+#slabForm.sheet .eyebrow { font-size: 11px; }
+#slabForm.sheet h2 { font-size: 26px; margin-top: 6px; }
+#slabForm.sheet .steps { margin: 10px 0 0; }
+#slabForm.sheet .field { margin-top: 10px; font-size: 14px; }
+#slabForm.sheet p.field { margin-bottom: 7px; }
+#slabForm.sheet .chips { gap: 6px; }
+#slabForm.sheet .chips button { font-size: 13px; padding: 7px 11px; }
+#slabForm.sheet input:not([type="checkbox"]), #slabForm.sheet textarea { font-size: 16px; padding: 10px 11px; }
+#slabForm.sheet .check { font-size: 13px; margin-top: 12px; }
+#slabForm.sheet .error { margin: 6px 0 0; min-height: 0; }
+#slabForm.sheet .row { position: sticky; bottom: 0; padding: 10px 0 14px; background: linear-gradient(180deg, rgba(237,229,213,0), #ede5d5 30%); }
+#slabForm.sheet .main { padding: 13px 16px; font-size: 15px; }
+#slabForm.sheet .back { padding: 13px 16px; }
+
+/* кнопки отправки в WhatsApp на карточке печати */
+#sealed a.main, #sealed a.back { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+#sealed a.back { flex: none; }
+#sealed .again { margin-top: 14px; padding: 4px 8px; cursor: pointer; font: 500 13px Manrope, "Segoe UI", sans-serif; color: #e9d6ad; background: none; border: 0; text-decoration: underline; }
+#sealed { padding-bottom: 18px; }
+@media (max-width: 520px) { #sealed .row { flex-direction: column; } #sealed h2 { font-size: 30px; } }
