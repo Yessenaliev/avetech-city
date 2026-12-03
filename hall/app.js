@@ -201,8 +201,8 @@
   const VS_FULL = `#version 300 es
     out vec2 uv; void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
   const FS_BRIGHT = `#version 300 es
-    precision mediump float; in vec2 uv; uniform sampler2D uTex; out vec4 o;
-    void main(){ vec3 c = texture(uTex, uv).rgb; float l = max(c.r, max(c.g, c.b)); o = vec4(c * smoothstep(0.80, 1.0, l), 1.0); }`;
+    precision mediump float; in vec2 uv; uniform sampler2D uTex; uniform float uLevel; out vec4 o;
+    void main(){ vec3 c = texture(uTex, uv).rgb; float l = max(c.r, max(c.g, c.b)); o = vec4(c * smoothstep(uLevel, uLevel + 0.2, l), 1.0); }`;
   const FS_BLUR = `#version 300 es
     precision mediump float; in vec2 uv; uniform sampler2D uTex; uniform vec2 uStep; out vec4 o;
     void main(){
@@ -760,7 +760,8 @@
       });
       pass(prog.aoBlur, T.aoB, [['uTex', T.aoA.tex]], (u) => gl.uniform2f(u.uStep, 1 / T.aoA.w, 0));
       pass(prog.aoBlur, T.aoA, [['uTex', T.aoB.tex]], (u) => gl.uniform2f(u.uStep, 0, 1 / T.aoA.h));
-      pass(prog.bright, T.glowA, [['uTex', T.scene.tex]]);
+      // в зале заявок на пороге светлое стекло дверей не должно расплываться: свечение набирается по мере входа
+      pass(prog.bright, T.glowA, [['uTex', T.scene.tex]], (u) => gl.uniform1f(u.uLevel, petition ? 0.97 - 0.17 * grade() : 0.80));
       pass(prog.blur, T.glowB, [['uTex', T.glowA.tex]], (u) => gl.uniform2f(u.uStep, 1 / T.glowA.w, 0));
       pass(prog.blur, T.glowA, [['uTex', T.glowB.tex]], (u) => gl.uniform2f(u.uStep, 0, 1 / T.glowA.h));
       pass(prog.blur, T.wideB, [['uTex', T.glowA.tex]], (u) => gl.uniform2f(u.uStep, 1.5 / T.wideA.w, 0));
